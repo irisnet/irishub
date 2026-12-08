@@ -2,7 +2,7 @@
 # Build image: docker build -t irisnet/irishub:v2.1.0 --build-arg EVM_CHAIN_ID=6688 .
 # Base images can be overridden when Docker Hub is unavailable.
 #
-ARG BUILDER_IMAGE=golang:1.24.9-alpine
+ARG BUILDER_IMAGE=golang:1.25.8-alpine
 ARG RUNTIME_IMAGE=alpine:3.18
 
 FROM ${BUILDER_IMAGE} AS builder
