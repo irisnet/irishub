@@ -28,6 +28,7 @@ import (
 	"google.golang.org/protobuf/encoding/protowire"
 
 	v500 "github.com/irisnet/irishub/v5/app/upgrades/v500"
+	v501 "github.com/irisnet/irishub/v5/app/upgrades/v501"
 	minttypes "github.com/irisnet/irishub/v5/modules/mint/types"
 	apptestutil "github.com/irisnet/irishub/v5/testutil"
 	"github.com/irisnet/irishub/v5/wrapper"
@@ -200,6 +201,25 @@ func TestSDK053UpgradeClearsLSMAndKeepsClaims(t *testing.T) {
 	require.NoError(t, app.UpgradeKeeper.ApplyUpgrade(ctx, plan))
 	require.Equal(t, bankBalance, app.BankKeeper.GetAllBalances(ctx, holder))
 	require.Equal(t, bankSupply, app.BankKeeper.GetSupply(ctx, derivative[0].Denom))
+}
+
+func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
+	app := apptestutil.CreateApp(t)
+	ctx := app.NewContextLegacy(false, tmproto.Header{Height: 1})
+
+	wantVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, wantVersions)
+
+	plan := upgradetypes.Plan{Name: v501.Upgrade.UpgradeName, Height: 1}
+	require.NoError(t, app.UpgradeKeeper.ApplyUpgrade(ctx, plan))
+	doneHeight, err := app.UpgradeKeeper.GetDoneHeight(ctx, v501.Upgrade.UpgradeName)
+	require.NoError(t, err)
+	require.Zero(t, doneHeight)
+
+	gotVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
+	require.NoError(t, err)
+	require.Equal(t, wantVersions, gotVersions)
 }
 
 func hasProtoField(data []byte, field protowire.Number) bool {

@@ -24,9 +24,10 @@ to inspect the resolved versions, replacement details, and source directories.
 
 ## On-chain Upgrade
 
-The registered software upgrade plan is named **`v5.0.0`**. Existing chains must
-execute this plan at the agreed upgrade height; replacing the binary and opening
-the old database directly does not perform the required state migrations.
+The registered software upgrade plan for the security dependency refresh is named
+**`v5.0.1`**. It follows the completed `v5.0.0` upgrade and contains no store or
+module-version migrations, but chains must still execute it at the agreed upgrade
+height so validators switch to the security-fixed binary together.
 
 The upgrade loader deletes the obsolete `capability` KV store. The upgrade
 handler removes its module-version entry and then runs the registered SDK and
