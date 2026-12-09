@@ -8,11 +8,15 @@ import (
 	"time"
 
 	"cosmossdk.io/math"
+	"cosmossdk.io/log"
+	storemetrics "cosmossdk.io/store/metrics"
+	"cosmossdk.io/store/rootmulti"
 	storetypes "cosmossdk.io/store/types"
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	nfttypes "github.com/bianjieai/nft-transfer/types"
 	abci "github.com/cometbft/cometbft/abci/types"
 	tmproto "github.com/cometbft/cometbft/proto/tendermint/types"
+	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/address"
@@ -220,6 +224,16 @@ func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
 	gotVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
 	require.NoError(t, err)
 	require.Equal(t, wantVersions, gotVersions)
+}
+
+func TestSDK053SecurityUpgradeStoreLoaderDoesNotPanic(t *testing.T) {
+	require.NotNil(t, v501.Upgrade.StoreUpgrades)
+
+	ms := rootmulti.NewStore(dbm.NewMemDB(), log.NewNopLogger(), storemetrics.NewNoOpMetrics())
+	loader := upgradetypes.UpgradeStoreLoader(1, v501.Upgrade.StoreUpgrades)
+	require.NotPanics(t, func() {
+		require.NoError(t, loader(ms))
+	})
 }
 
 func hasProtoField(data []byte, field protowire.Number) bool {
