@@ -9,6 +9,7 @@ import (
 
 	"cosmossdk.io/math"
 	"cosmossdk.io/log"
+	coreheader "cosmossdk.io/core/header"
 	storemetrics "cosmossdk.io/store/metrics"
 	"cosmossdk.io/store/rootmulti"
 	storetypes "cosmossdk.io/store/types"
@@ -209,7 +210,8 @@ func TestSDK053UpgradeClearsLSMAndKeepsClaims(t *testing.T) {
 
 func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
 	app := apptestutil.CreateApp(t)
-	ctx := app.NewContextLegacy(false, tmproto.Header{Height: 1})
+	ctx := app.NewContextLegacy(false, tmproto.Header{Height: 1}).
+		WithHeaderInfo(coreheader.Info{Height: 1})
 
 	wantVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
 	require.NoError(t, err)
@@ -219,7 +221,7 @@ func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
 	require.NoError(t, app.UpgradeKeeper.ApplyUpgrade(ctx, plan))
 	doneHeight, err := app.UpgradeKeeper.GetDoneHeight(ctx, v501.Upgrade.UpgradeName)
 	require.NoError(t, err)
-	require.Zero(t, doneHeight)
+	require.EqualValues(t, 1, doneHeight)
 
 	gotVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
 	require.NoError(t, err)
