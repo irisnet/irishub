@@ -8,11 +8,16 @@ import (
 	"time"
 
 	"cosmossdk.io/math"
+	"cosmossdk.io/log"
+	coreheader "cosmossdk.io/core/header"
+	storemetrics "cosmossdk.io/store/metrics"
+	"cosmossdk.io/store/rootmulti"
 	storetypes "cosmossdk.io/store/types"
 	upgradetypes "cosmossdk.io/x/upgrade/types"
 	nfttypes "github.com/bianjieai/nft-transfer/types"
 	abci "github.com/cometbft/cometbft/abci/types"
 	tmproto "github.com/cometbft/cometbft/proto/tendermint/types"
+	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/address"
@@ -28,6 +33,7 @@ import (
 	"google.golang.org/protobuf/encoding/protowire"
 
 	v500 "github.com/irisnet/irishub/v5/app/upgrades/v500"
+	v501 "github.com/irisnet/irishub/v5/app/upgrades/v501"
 	minttypes "github.com/irisnet/irishub/v5/modules/mint/types"
 	apptestutil "github.com/irisnet/irishub/v5/testutil"
 	"github.com/irisnet/irishub/v5/wrapper"
@@ -200,6 +206,36 @@ func TestSDK053UpgradeClearsLSMAndKeepsClaims(t *testing.T) {
 	require.NoError(t, app.UpgradeKeeper.ApplyUpgrade(ctx, plan))
 	require.Equal(t, bankBalance, app.BankKeeper.GetAllBalances(ctx, holder))
 	require.Equal(t, bankSupply, app.BankKeeper.GetSupply(ctx, derivative[0].Denom))
+}
+
+func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
+	app := apptestutil.CreateApp(t)
+	ctx := app.NewContextLegacy(false, tmproto.Header{Height: 1}).
+		WithHeaderInfo(coreheader.Info{Height: 1})
+
+	wantVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, wantVersions)
+
+	plan := upgradetypes.Plan{Name: v501.Upgrade.UpgradeName, Height: 1}
+	require.NoError(t, app.UpgradeKeeper.ApplyUpgrade(ctx, plan))
+	doneHeight, err := app.UpgradeKeeper.GetDoneHeight(ctx, v501.Upgrade.UpgradeName)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, doneHeight)
+
+	gotVersions, err := app.UpgradeKeeper.GetModuleVersionMap(ctx)
+	require.NoError(t, err)
+	require.Equal(t, wantVersions, gotVersions)
+}
+
+func TestSDK053SecurityUpgradeStoreLoaderDoesNotPanic(t *testing.T) {
+	require.NotNil(t, v501.Upgrade.StoreUpgrades)
+
+	ms := rootmulti.NewStore(dbm.NewMemDB(), log.NewNopLogger(), storemetrics.NewNoOpMetrics())
+	loader := upgradetypes.UpgradeStoreLoader(1, v501.Upgrade.StoreUpgrades)
+	require.NotPanics(t, func() {
+		require.NoError(t, loader(ms))
+	})
 }
 
 func hasProtoField(data []byte, field protowire.Number) bool {

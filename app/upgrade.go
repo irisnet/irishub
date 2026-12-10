@@ -11,6 +11,7 @@ import (
 	v300 "github.com/irisnet/irishub/v5/app/upgrades/v300"
 	v400 "github.com/irisnet/irishub/v5/app/upgrades/v400"
 	v500 "github.com/irisnet/irishub/v5/app/upgrades/v500"
+	v501 "github.com/irisnet/irishub/v5/app/upgrades/v501"
 )
 
 var (
@@ -19,7 +20,8 @@ var (
 		Register(v210.Upgrade).
 		Register(v300.Upgrade).
 		Register(v400.Upgrade).
-		Register(v500.Upgrade)
+		Register(v500.Upgrade).
+		Register(v501.Upgrade)
 )
 
 // RegisterUpgradePlans register a handler of upgrade plan

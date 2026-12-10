@@ -1,7 +1,8 @@
-# Cosmos SDK v0.53.8 Upgrade
+# Cosmos SDK v0.53.9 Upgrade
 
 This branch uses the Go module path `github.com/irisnet/irishub/v5` and upgrades
-to Cosmos SDK `v0.53.8` and IBC-Go `v10.7.0`. The minimum Go version is `1.23.8`.
+to Cosmos SDK `v0.53.9`, CometBFT `v0.38.27`, and IBC-Go `v10.7.0`. The minimum
+Go version is `1.25.0`.
 
 ## Pinned Dependencies
 
@@ -23,9 +24,15 @@ to inspect the resolved versions, replacement details, and source directories.
 
 ## On-chain Upgrade
 
-The registered software upgrade plan is named **`v5.0.0`**. Existing chains must
-execute this plan at the agreed upgrade height; replacing the binary and opening
-the old database directly does not perform the required state migrations.
+### v5.0.1 (Security Dependency Refresh)
+
+The registered software upgrade plan for the security dependency refresh is named
+**`v5.0.1`**. It follows the completed `v5.0.0` upgrade and only runs the registered
+module migrations; it declares no store changes and performs no LSM or capability
+state rewrites. Chains must still execute it at the agreed upgrade height so
+validators switch to the security-fixed binary together.
+
+### v5.0.0 (Completed)
 
 The upgrade loader deletes the obsolete `capability` KV store. The upgrade
 handler removes its module-version entry and then runs the registered SDK and
@@ -51,11 +58,11 @@ provide a transaction for redeeming derivative coins.
 
 ## Docker Build
 
-The Dockerfile uses `golang:1.24.9-alpine` and `alpine:3.18` by default. If
+The Dockerfile uses `golang:1.25.8-alpine` and `alpine:3.18` by default. If
 Docker Hub is unavailable, use the build arguments to switch to cached images:
 
 ```shell
-docker build -t irishub:sdk0538 --build-arg EVM_CHAIN_ID=6688 --build-arg BUILDER_IMAGE=mirror.gcr.io/library/golang:1.24.9-alpine --build-arg RUNTIME_IMAGE=mirror.gcr.io/library/alpine:3.18 .
+docker build -t irishub:sdk0539 --build-arg EVM_CHAIN_ID=6688 --build-arg BUILDER_IMAGE=mirror.gcr.io/library/golang:1.25.8-alpine --build-arg RUNTIME_IMAGE=mirror.gcr.io/library/alpine:3.18 .
 ```
 
 ## Validation Scope
@@ -77,5 +84,5 @@ complete target-chain snapshot, including existing IBC channels and clients and
 the handling of remaining LSM assets. Unit tests alone cannot verify those
 chain-specific states.
 
-References: [SDK upgrade guide](https://github.com/cosmos/cosmos-sdk/blob/v0.53.8/UPGRADING.md),
+References: [SDK upgrade guide](https://github.com/cosmos/cosmos-sdk/blob/v0.53.9/UPGRADING.md),
 [IBC v8.1 to v10 migration guide](https://docs.cosmos.network/ibc/next/migrations/v8_1-to-v10).

@@ -93,7 +93,7 @@ func (a authQueryServer) Account(c context.Context, req *types.QueryAccountReque
 
 	any, err := codectypes.NewAnyWithValue(res.Info)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &types.QueryAccountResponse{Account: any}, nil
 }
