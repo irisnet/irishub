@@ -24,10 +24,10 @@ to inspect the resolved versions, replacement details, and source directories.
 
 ## On-chain Upgrade
 
-### v5.0.1 (Security Dependency Refresh)
+### v5.1.0 (Security Dependency Refresh)
 
 The registered software upgrade plan for the security dependency refresh is named
-**`v5.0.1`**. It follows the completed `v5.0.0` upgrade and only runs the registered
+**`v5.1.0`**. It follows the completed `v5.0.0` upgrade and only runs the registered
 module migrations; it declares no store changes and performs no LSM or capability
 state rewrites. Chains must still execute it at the agreed upgrade height so
 validators switch to the security-fixed binary together.
