@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"cosmossdk.io/math"
-	"cosmossdk.io/log"
 	coreheader "cosmossdk.io/core/header"
+	"cosmossdk.io/log"
+	"cosmossdk.io/math"
 	storemetrics "cosmossdk.io/store/metrics"
 	"cosmossdk.io/store/rootmulti"
 	storetypes "cosmossdk.io/store/types"
@@ -33,7 +33,7 @@ import (
 	"google.golang.org/protobuf/encoding/protowire"
 
 	v500 "github.com/irisnet/irishub/v5/app/upgrades/v500"
-	v501 "github.com/irisnet/irishub/v5/app/upgrades/v501"
+	v510 "github.com/irisnet/irishub/v5/app/upgrades/v510"
 	minttypes "github.com/irisnet/irishub/v5/modules/mint/types"
 	apptestutil "github.com/irisnet/irishub/v5/testutil"
 	"github.com/irisnet/irishub/v5/wrapper"
@@ -217,9 +217,9 @@ func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, wantVersions)
 
-	plan := upgradetypes.Plan{Name: v501.Upgrade.UpgradeName, Height: 1}
+	plan := upgradetypes.Plan{Name: v510.Upgrade.UpgradeName, Height: 1}
 	require.NoError(t, app.UpgradeKeeper.ApplyUpgrade(ctx, plan))
-	doneHeight, err := app.UpgradeKeeper.GetDoneHeight(ctx, v501.Upgrade.UpgradeName)
+	doneHeight, err := app.UpgradeKeeper.GetDoneHeight(ctx, v510.Upgrade.UpgradeName)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, doneHeight)
 
@@ -229,10 +229,10 @@ func TestSDK053SecurityUpgradeRunsNoMigrations(t *testing.T) {
 }
 
 func TestSDK053SecurityUpgradeStoreLoaderDoesNotPanic(t *testing.T) {
-	require.NotNil(t, v501.Upgrade.StoreUpgrades)
+	require.NotNil(t, v510.Upgrade.StoreUpgrades)
 
 	ms := rootmulti.NewStore(dbm.NewMemDB(), log.NewNopLogger(), storemetrics.NewNoOpMetrics())
-	loader := upgradetypes.UpgradeStoreLoader(1, v501.Upgrade.StoreUpgrades)
+	loader := upgradetypes.UpgradeStoreLoader(1, v510.Upgrade.StoreUpgrades)
 	require.NotPanics(t, func() {
 		require.NoError(t, loader(ms))
 	})
