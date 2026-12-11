@@ -1,4 +1,4 @@
-# IRISHub v5.0.1
+# IRISHub v5.1.0
 
 Security dependency refresh on top of `v5.0.0`. Every validator must switch to
 this binary at the agreed upgrade height.
@@ -20,9 +20,10 @@ this binary at the agreed upgrade height.
 
 ## Notes
 
-* No additional upgrade handler is required; existing `v5.0.0` state remains unchanged.
+* The `v5.1.0` upgrade handler only runs registered module migrations; it declares
+  no store changes and does not repeat the `v5.0.0` capability or LSM state rewrites.
 * CosmWasm changes in Gaia do not apply because this project does not integrate CosmWasm.
-* Migration guidance: `docs/migration/cosmos-sdk-v0.53.8.md` (v5.0.0 and v5.0.1 sections separated).
+* Migration guidance: `docs/migration/cosmos-sdk-v0.53.8.md` (v5.0.0 and v5.1.0 sections separated).
 
 ## Validation
 
@@ -30,4 +31,4 @@ this binary at the agreed upgrade height.
 * `make test-unit`
 * `make build`
 
-**Full Changelog**: https://github.com/irisnet/irishub/compare/v5.0.0...v5.0.1
+**Full Changelog**: https://github.com/irisnet/irishub/compare/v5.0.0...v5.1.0

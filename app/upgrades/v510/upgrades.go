@@ -1,4 +1,4 @@
-package v501
+package v510
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 // or module migrations, but all validators must switch binaries at the same
 // height because CometBFT changes block-time validation.
 var Upgrade = upgrades.Upgrade{
-	UpgradeName:   "v5.0.1",
+	UpgradeName:   "v5.1.0",
 	StoreUpgrades: &storetypes.StoreUpgrades{},
 	UpgradeHandlerConstructor: func(m *module.Manager, c module.Configurator, _ upgrades.Toolbox) upgradetypes.UpgradeHandler {
 		return func(ctx context.Context, _ upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
