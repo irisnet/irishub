@@ -20,6 +20,6 @@
     "vuepress": "2.0.0-rc.0"
   },
   "dependencies": {
-    "glob": "^7.2.0"
+    "glob": "^14.0.6"
   }
 }
